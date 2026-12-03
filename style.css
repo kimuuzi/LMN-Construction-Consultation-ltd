@@ -1,0 +1,654 @@
+
+/* ==========================================
+   LMN CONSTRUCTION & CONSULTATION
+   Main Website Stylesheet
+========================================== */
+
+/* 1. GLOBAL SETTINGS */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --navy: #10243a;
+    --deep-navy: #091725;
+    --orange: #f28c28;
+    --orange-dark: #dc7515;
+    --white: #ffffff;
+    --light: #f4f6f8;
+    --text: #333333;
+    --muted: #6b7280;
+    --border: #e2e6eb;
+    --success: #20b968;
+    --danger: #d94b3d;
+    --shadow: 0 8px 25px rgba(16, 36, 58, .08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.7;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* 2. NAVIGATION */
+
+header {
+    background: var(--navy);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, .12);
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: auto;
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: var(--white);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--orange);
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+    align-items: center;
+}
+
+.nav-links a {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 500;
+    transition: .3s;
+}
+
+.nav-links a:hover {
+    color: var(--orange);
+}
+
+/* 3. HERO SECTION */
+
+.hero {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    padding: 90px 8%;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(16, 36, 58, .96),
+            rgba(16, 36, 58, .60)
+        ),
+        url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85');
+
+    background-position: center;
+    background-size: cover;
+    color: var(--white);
+}
+
+.hero-content {
+    max-width: 720px;
+    animation: fadeIn 1s ease;
+}
+
+.tagline {
+    color: var(--orange);
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 5vw, 65px);
+    line-height: 1.2;
+    margin-bottom: 25px;
+    font-weight: 800;
+}
+
+.hero h1 span {
+    color: var(--orange);
+}
+
+.hero-content > p:not(.tagline) {
+    max-width: 600px;
+    color: #e2e8ef;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+/* 4. BUTTONS */
+
+.btn {
+    display: inline-block;
+    background: var(--orange);
+    color: var(--white);
+    padding: 13px 27px;
+    border-radius: 5px;
+    font-weight: 600;
+    border: 2px solid var(--orange);
+    transition: .3s;
+}
+
+.btn:hover {
+    background: var(--orange-dark);
+    border-color: var(--orange-dark);
+    transform: translateY(-3px);
+}
+
+.secondary-btn {
+    background: transparent;
+    color: var(--white);
+    border-color: var(--white);
+    margin-left: 10px;
+}
+
+.secondary-btn:hover {
+    background: var(--white);
+    color: var(--navy);
+    border-color: var(--white);
+}
+
+/* 5. GENERAL SECTIONS */
+
+.section {
+    padding: 85px 8%;
+    text-align: center;
+}
+
+.section h2 {
+    color: var(--navy);
+    font-size: clamp(27px, 4vw, 36px);
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+.section h2 span {
+    color: var(--orange);
+}
+
+/* 6. ABOUT */
+
+.about {
+    background: var(--white);
+}
+
+.about p {
+    max-width: 850px;
+    margin: auto;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+/* 7. SERVICES */
+
+.services {
+    background: var(--light);
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.service-card {
+    background: var(--white);
+    padding: 35px 25px;
+    border-radius: 10px;
+    border-bottom: 4px solid var(--orange);
+    box-shadow: var(--shadow);
+    transition: .3s;
+}
+
+.service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, .12);
+}
+
+.service-card h3 {
+    color: var(--navy);
+    margin-bottom: 12px;
+    font-size: 19px;
+}
+
+.service-card p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* 8. TECHNICAL EXPERTISE */
+
+.skills {
+    background: var(--white);
+}
+
+.skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.skill-list p {
+    background: var(--navy);
+    color: var(--white);
+    padding: 13px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.skill-list p:hover {
+    background: var(--orange);
+    transform: translateY(-3px);
+}
+
+/* 9. PROJECTS */
+
+.projects {
+    background: var(--light);
+}
+
+.section-intro {
+    margin-bottom: 35px;
+    color: var(--muted);
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    text-align: left;
+    margin-top: 30px;
+}
+
+.project-card {
+    background: var(--white);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: .3s;
+}
+
+.project-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, .12);
+}
+
+.project-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+}
+
+.project-placeholder {
+    min-height: 180px;
+    background: #e6ebf0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: var(--navy);
+    text-align: center;
+    font-weight: 600;
+}
+
+.project-info {
+    padding: 22px;
+}
+
+.project-info h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-size: 19px;
+}
+
+.project-info p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+/* 10. CONTACT */
+
+.contact {
+    background: var(--navy);
+    color: var(--white);
+}
+
+.contact h2 {
+    color: var(--white);
+}
+
+.contact > p {
+    color: #dce4ec;
+}
+
+.contact-details {
+    margin-top: 25px;
+}
+
+.contact-details p {
+    margin: 12px 0;
+}
+
+.contact-details a {
+    color: var(--orange);
+    font-weight: 600;
+    transition: .3s;
+}
+
+.contact-details a:hover {
+    color: var(--white);
+}
+
+/* 11. FOOTER */
+
+footer {
+    background: var(--deep-navy);
+    color: var(--white);
+    text-align: center;
+    padding: 22px 10px;
+    font-size: 13px;
+}
+
+/* 12. PROJECT MANAGEMENT */
+
+.management {
+    max-width: 1000px;
+    margin: 50px auto 0;
+    text-align: left;
+}
+
+.management > .btn {
+    cursor: pointer;
+}
+
+.admin-panel {
+    background: var(--white);
+    padding: 30px;
+    margin-top: 25px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.admin-panel[hidden],
+.cancel-btn[hidden] {
+    display: none !important;
+}
+
+.admin-panel h2,
+.admin-panel h3 {
+    color: var(--navy);
+    margin-bottom: 15px;
+}
+
+.admin-panel form {
+    display: grid;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.admin-panel input,
+.admin-panel textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--light);
+}
+
+.admin-panel input:focus,
+.admin-panel textarea:focus {
+    outline: 2px solid var(--orange);
+    border-color: var(--orange);
+}
+
+.admin-panel textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.admin-panel label {
+    color: var(--navy);
+    font-weight: 600;
+}
+
+.admin-panel .btn,
+.cancel-btn {
+    padding: 12px 20px;
+    border-radius: 5px;
+    font-weight: 600;
+}
+
+.cancel-btn {
+    background: #e5e7eb;
+    color: var(--navy);
+    border: none;
+}
+
+.cancel-btn:hover {
+    background: #d1d5db;
+}
+
+.admin-project {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 5px;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-project strong {
+    flex: 1;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+}
+
+.admin-project button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 500;
+}
+
+.admin-project button:hover {
+    opacity: .85;
+}
+
+.admin-project button:last-child {
+    background: var(--danger);
+}
+
+.admin-warning {
+    background: #fff4e5;
+    color: #8a4b08;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+/* 13. WHATSAPP FLOATING BUTTON */
+
+.whatsapp-button {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 999;
+    background: var(--success);
+    color: var(--white);
+    padding: 14px 22px;
+    border-radius: 50px;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .2);
+    transition: .3s;
+}
+
+.whatsapp-button:hover {
+    background: #168c4d;
+    transform: translateY(-4px);
+}
+
+/* 14. ANIMATIONS */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 15. TABLET RESPONSIVENESS */
+
+@media (max-width: 900px) {
+
+    .service-grid,
+    .project-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .nav-links {
+        gap: 14px;
+    }
+
+    .navbar {
+        padding: 16px 4%;
+    }
+}
+
+/* 16. MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 14px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .hero {
+        min-height: 75vh;
+        padding: 65px 7%;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero-content > p:not(.tagline) {
+        font-size: 14px;
+    }
+
+    .secondary-btn {
+        margin: 12px 0 0;
+    }
+
+    .section {
+        padding: 60px 6%;
+    }
+
+    .service-grid,
+    .project-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-panel {
+        padding: 18px;
+    }
+
+    .admin-project {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-project button {
+        width: 100%;
+    }
+
+    .whatsapp-button {
+        right: 14px;
+        bottom: 14px;
+        padding: 12px 17px;
+        font-size: 13px;
+    }
+
+}
+
+/* 17. ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+
+}
