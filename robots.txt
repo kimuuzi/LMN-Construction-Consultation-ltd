@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://kimuuzi.github.io/LMN-Construction-Consultation-ltd/sitemap.xml
