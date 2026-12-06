@@ -18,7 +18,11 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 
-// GET HTML ELEMENTS
+// AUTHORISED ADMINISTRATOR
+const ADMIN_UID = "F05Dqwji9yMqAhMLVITqR1H0JRt2";
+
+
+// HTML ELEMENTS
 const loginSection = document.getElementById("loginSection");
 const adminDashboard = document.getElementById("adminDashboard");
 
@@ -46,6 +50,12 @@ const formHeading = document.getElementById("formHeading");
 let editingProjectId = null;
 
 
+// CHECK ADMIN PERMISSION
+function isAuthorisedAdmin() {
+  return auth.currentUser?.uid === ADMIN_UID;
+}
+
+
 // DISPLAY MESSAGES
 function showLoginMessage(message, isError = true) {
   loginMessage.textContent = message;
@@ -71,7 +81,19 @@ adminLoginForm.addEventListener("submit", async (event) => {
   showLoginMessage("");
 
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if (credential.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      showLoginMessage(
+        "This account is not authorised to access the admin dashboard."
+      );
+      return;
+    }
 
     showLoginMessage("Login successful.", false);
 
@@ -105,7 +127,7 @@ adminLoginForm.addEventListener("submit", async (event) => {
 
 // CHECK AUTHENTICATION STATUS
 onAuthStateChanged(auth, async (user) => {
-  if (user) {
+  if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
     adminDashboard.style.display = "block";
 
@@ -114,6 +136,18 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     loginSection.style.display = "grid";
     adminDashboard.style.display = "none";
+
+    if (user) {
+      showLoginMessage(
+        "This account is not authorised to access the admin dashboard."
+      );
+
+      try {
+        await signOut(auth);
+      } catch (error) {
+        console.error("Unauthorised logout error:", error);
+      }
+    }
   }
 });
 
@@ -122,7 +156,8 @@ onAuthStateChanged(auth, async (user) => {
 logoutButton.addEventListener("click", async () => {
   try {
     await signOut(auth);
-    projectForm.reset();
+
+    resetProjectForm();
     showLoginMessage("You have logged out.", false);
 
   } catch (error) {
@@ -134,15 +169,20 @@ logoutButton.addEventListener("click", async () => {
 
 // LOAD PROJECTS
 async function loadProjects() {
+  if (!isAuthorisedAdmin()) return;
+
   adminProjectList.textContent = "Loading projects...";
 
   try {
     const snapshot = await getDocs(collection(db, "projects"));
 
+    if (!isAuthorisedAdmin()) return;
+
     adminProjectList.innerHTML = "";
 
     if (snapshot.empty) {
-      adminProjectList.textContent = "No projects have been added yet.";
+      adminProjectList.textContent =
+        "No projects have been added yet.";
       return;
     }
 
@@ -170,6 +210,7 @@ async function loadProjects() {
       const editButton = document.createElement("button");
       editButton.type = "button";
       editButton.textContent = "Edit";
+
       editButton.addEventListener("click", () => {
         editProject(projectDoc.id, project);
       });
@@ -191,6 +232,7 @@ async function loadProjects() {
 
   } catch (error) {
     console.error("Loading projects error:", error);
+
     adminProjectList.textContent =
       "Could not load projects. Check your Firestore permissions and internet connection.";
   }
@@ -201,8 +243,10 @@ async function loadProjects() {
 projectForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  saveProjectButton.disabled = true;
-  saveProjectButton.textContent = "Saving...";
+  if (!isAuthorisedAdmin()) {
+    showProjectMessage("You are not authorised to perform this action.");
+    return;
+  }
 
   const projectData = {
     title: projectTitle.value.trim(),
@@ -211,6 +255,20 @@ projectForm.addEventListener("submit", async (event) => {
     description: projectDescription.value.trim(),
     imageUrl: projectImageUrl.value.trim()
   };
+
+  if (
+    !projectData.title ||
+    !projectData.category ||
+    !projectData.description
+  ) {
+    showProjectMessage(
+      "Please complete the project title, category and description."
+    );
+    return;
+  }
+
+  saveProjectButton.disabled = true;
+  saveProjectButton.textContent = "Saving...";
 
   try {
     if (editingProjectId) {
@@ -235,19 +293,24 @@ projectForm.addEventListener("submit", async (event) => {
 
   } catch (error) {
     console.error("Saving project error:", error);
+
     showProjectMessage(
       "Could not save project. Check your Firestore permissions."
     );
 
   } finally {
     saveProjectButton.disabled = false;
-    saveProjectButton.textContent = "Save Project";
+    saveProjectButton.textContent = editingProjectId
+      ? "Update Project"
+      : "Save Project";
   }
 });
 
 
 // EDIT PROJECT
 function editProject(id, project) {
+  if (!isAuthorisedAdmin()) return;
+
   editingProjectId = id;
 
   projectTitle.value = project.title || "";
@@ -271,6 +334,11 @@ function editProject(id, project) {
 
 // DELETE PROJECT
 async function deleteProject(id) {
+  if (!isAuthorisedAdmin()) {
+    showProjectMessage("You are not authorised to delete projects.");
+    return;
+  }
+
   const confirmed = confirm(
     "Are you sure you want to delete this project?"
   );
