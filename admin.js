@@ -17,10 +17,8 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-
 // AUTHORISED ADMINISTRATOR
 const ADMIN_UID = "F05Dqwji9yMqAhMLVITqR1H0JRt2";
-
 
 // HTML ELEMENTS
 const loginSection = document.getElementById("loginSection");
@@ -29,6 +27,7 @@ const adminDashboard = document.getElementById("adminDashboard");
 const adminLoginForm = document.getElementById("adminLoginForm");
 const adminEmail = document.getElementById("adminEmail");
 const adminPassword = document.getElementById("adminPassword");
+const togglePassword = document.getElementById("togglePassword");
 const loginButton = document.getElementById("loginButton");
 const loginMessage = document.getElementById("loginMessage");
 
@@ -40,6 +39,7 @@ const projectCategory = document.getElementById("projectCategory");
 const projectLocation = document.getElementById("projectLocation");
 const projectDescription = document.getElementById("projectDescription");
 const projectImageUrl = document.getElementById("projectImageUrl");
+const imagePreview = document.getElementById("imagePreview");
 
 const saveProjectButton = document.getElementById("saveProjectButton");
 const cancelEditButton = document.getElementById("cancelEditButton");
@@ -49,12 +49,20 @@ const formHeading = document.getElementById("formHeading");
 
 let editingProjectId = null;
 
+togglePassword.addEventListener("click", () => {
+  const passwordIsHidden = adminPassword.type === "password";
+
+  adminPassword.type = passwordIsHidden ? "text" : "password";
+  togglePassword.textContent = passwordIsHidden ? "Hide" : "Show";
+  togglePassword.setAttribute("aria-label", passwordIsHidden ? "Hide password" : "Show password");
+  togglePassword.setAttribute("aria-pressed", String(passwordIsHidden));
+  adminPassword.focus();
+});
 
 // CHECK ADMIN PERMISSION
 function isAuthorisedAdmin() {
   return auth.currentUser?.uid === ADMIN_UID;
 }
-
 
 // DISPLAY MESSAGES
 function showLoginMessage(message, isError = true) {
@@ -67,35 +75,52 @@ function showProjectMessage(message, isError = true) {
   projectMessage.style.color = isError ? "#c0392b" : "#16803c";
 }
 
+// IMAGE URL PREVIEW
+projectImageUrl.addEventListener("input", () => {
+  const url = projectImageUrl.value.trim();
+
+  if (!url) {
+    imagePreview.style.display = "none";
+    imagePreview.removeAttribute("src");
+    return;
+  }
+
+  imagePreview.src = url;
+  imagePreview.style.display = "block";
+});
+
+imagePreview.addEventListener("error", () => {
+  imagePreview.style.display = "none";
+  showProjectMessage(
+    "The image could not be displayed. Check that you copied the direct image URL."
+  );
+});
+
+imagePreview.addEventListener("load", () => {
+  showProjectMessage("");
+});
 
 // LOGIN
 adminLoginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = adminEmail.value.trim();
-  const password = adminPassword.value;
-
   loginButton.disabled = true;
   loginButton.textContent = "Signing in...";
-
   showLoginMessage("");
 
   try {
     const credential = await signInWithEmailAndPassword(
       auth,
-      email,
-      password
+      adminEmail.value.trim(),
+      adminPassword.value
     );
 
     if (credential.user.uid !== ADMIN_UID) {
       await signOut(auth);
-      showLoginMessage(
-        "This account is not authorised to access the admin dashboard."
-      );
-      return;
+      showLoginMessage("This account is not authorised.");
+    } else {
+      showLoginMessage("Login successful.", false);
     }
-
-    showLoginMessage("Login successful.", false);
 
   } catch (error) {
     console.error("Login error:", error);
@@ -124,13 +149,11 @@ adminLoginForm.addEventListener("submit", async (event) => {
   }
 });
 
-
 // CHECK AUTHENTICATION STATUS
 onAuthStateChanged(auth, async (user) => {
   if (user && user.uid === ADMIN_UID) {
     loginSection.style.display = "none";
     adminDashboard.style.display = "block";
-
     await loadProjects();
 
   } else {
@@ -151,12 +174,10 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-
 // LOGOUT
 logoutButton.addEventListener("click", async () => {
   try {
     await signOut(auth);
-
     resetProjectForm();
     showLoginMessage("You have logged out.", false);
 
@@ -165,7 +186,6 @@ logoutButton.addEventListener("click", async () => {
     alert("Unable to log out. Please try again.");
   }
 });
-
 
 // LOAD PROJECTS
 async function loadProjects() {
@@ -181,8 +201,7 @@ async function loadProjects() {
     adminProjectList.innerHTML = "";
 
     if (snapshot.empty) {
-      adminProjectList.textContent =
-        "No projects have been added yet.";
+      adminProjectList.textContent = "No projects have been added yet.";
       return;
     }
 
@@ -205,12 +224,22 @@ async function loadProjects() {
 
       details.append(title, category, location);
 
+      if (project.imageUrl) {
+        const thumbnail = document.createElement("img");
+        thumbnail.src = project.imageUrl;
+        thumbnail.alt = project.title || "Project photo";
+        thumbnail.style.width = "100px";
+        thumbnail.style.height = "75px";
+        thumbnail.style.objectFit = "cover";
+        thumbnail.style.borderRadius = "6px";
+        details.appendChild(thumbnail);
+      }
+
       const actions = document.createElement("div");
 
       const editButton = document.createElement("button");
       editButton.type = "button";
       editButton.textContent = "Edit";
-
       editButton.addEventListener("click", () => {
         editProject(projectDoc.id, project);
       });
@@ -219,25 +248,21 @@ async function loadProjects() {
       deleteButton.type = "button";
       deleteButton.textContent = "Delete";
       deleteButton.className = "delete-button";
-
       deleteButton.addEventListener("click", () => {
         deleteProject(projectDoc.id);
       });
 
       actions.append(editButton, deleteButton);
       item.append(details, actions);
-
       adminProjectList.appendChild(item);
     });
 
   } catch (error) {
     console.error("Loading projects error:", error);
-
     adminProjectList.textContent =
-      "Could not load projects. Check your Firestore permissions and internet connection.";
+      "Could not load projects. Check Firestore permissions and internet connection.";
   }
 }
-
 
 // ADD OR UPDATE PROJECT
 projectForm.addEventListener("submit", async (event) => {
@@ -259,16 +284,25 @@ projectForm.addEventListener("submit", async (event) => {
   if (
     !projectData.title ||
     !projectData.category ||
-    !projectData.description
+    !projectData.location ||
+    !projectData.description ||
+    !projectData.imageUrl
   ) {
-    showProjectMessage(
-      "Please complete the project title, category and description."
-    );
+    showProjectMessage("Please complete all project fields, including the photo URL.");
+    return;
+  }
+
+  try {
+    new URL(projectData.imageUrl);
+  } catch {
+    showProjectMessage("Please enter a valid image URL.");
     return;
   }
 
   saveProjectButton.disabled = true;
-  saveProjectButton.textContent = "Saving...";
+  saveProjectButton.textContent = editingProjectId
+    ? "Updating..."
+    : "Saving...";
 
   try {
     if (editingProjectId) {
@@ -295,7 +329,7 @@ projectForm.addEventListener("submit", async (event) => {
     console.error("Saving project error:", error);
 
     showProjectMessage(
-      "Could not save project. Check your Firestore permissions."
+      error.message || "Could not save project. Check your connection and permissions."
     );
 
   } finally {
@@ -305,7 +339,6 @@ projectForm.addEventListener("submit", async (event) => {
       : "Save Project";
   }
 });
-
 
 // EDIT PROJECT
 function editProject(id, project) {
@@ -319,18 +352,22 @@ function editProject(id, project) {
   projectDescription.value = project.description || "";
   projectImageUrl.value = project.imageUrl || "";
 
+  if (project.imageUrl) {
+    imagePreview.src = project.imageUrl;
+    imagePreview.style.display = "block";
+  } else {
+    imagePreview.style.display = "none";
+    imagePreview.removeAttribute("src");
+  }
+
   formHeading.textContent = "Edit Project";
   saveProjectButton.textContent = "Update Project";
   cancelEditButton.hidden = false;
 
   showProjectMessage("");
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 
 // DELETE PROJECT
 async function deleteProject(id) {
@@ -339,40 +376,31 @@ async function deleteProject(id) {
     return;
   }
 
-  const confirmed = confirm(
-    "Are you sure you want to delete this project?"
-  );
-
-  if (!confirmed) return;
+  if (!confirm("Are you sure you want to delete this project?")) return;
 
   try {
     await deleteDoc(doc(db, "projects", id));
-
     showProjectMessage("Project deleted successfully.", false);
-
     await loadProjects();
 
   } catch (error) {
     console.error("Deleting project error:", error);
-
-    showProjectMessage(
-      "Could not delete project. Check your permissions."
-    );
+    showProjectMessage("Could not delete project. Check your permissions.");
   }
 }
-
 
 // RESET PROJECT FORM
 function resetProjectForm() {
   projectForm.reset();
-
   editingProjectId = null;
+
+  imagePreview.style.display = "none";
+  imagePreview.removeAttribute("src");
 
   formHeading.textContent = "Add New Project";
   saveProjectButton.textContent = "Save Project";
   cancelEditButton.hidden = true;
 }
-
 
 // CANCEL EDITING
 cancelEditButton.addEventListener("click", () => {
